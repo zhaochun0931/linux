@@ -6,3 +6,9 @@ ansible --version
 
 
 ansible -i inventory.yaml gp_nodes -m ping
+
+
+你刚才那条 ping 命令，如果改写成 Playbook 文件（例如 test-ping.yaml)
+
+ansible-playbook -i inventory.yaml test-ping.yaml
+

@@ -1,0 +1,5 @@
+- name: 测试 Greenplum 节点连通性
+  hosts: gp_nodes
+  tasks:
+    - name: 执行 ping 探测
+      ping:
