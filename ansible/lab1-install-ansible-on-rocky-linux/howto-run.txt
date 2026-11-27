@@ -8,7 +8,16 @@ ansible --version
 ansible -i inventory.yaml gp_nodes -m ping
 
 
-你刚才那条 ping 命令，如果改写成 Playbook 文件（例如 test-ping.yaml)
+
+
+
+
+
+刚才那条 ping 命令，如果改写成 Playbook 文件（例如 test-ping.yaml)
+
+虽然单看这一个任务显得比一行命令啰嗦，但当你需要往 tasks: 下面继续追加 10 个步骤时，Playbook 的结构优势就体现出来了。
+
 
 ansible-playbook -i inventory.yaml test-ping.yaml
+
 
