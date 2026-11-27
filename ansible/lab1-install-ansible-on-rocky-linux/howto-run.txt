@@ -1,0 +1,8 @@
+sudo dnf install -y ansible-core
+
+
+
+ansible --version
+
+
+ansible -i inventory.yaml gp_nodes -m ping

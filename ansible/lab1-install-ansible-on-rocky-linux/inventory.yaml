@@ -1,0 +1,10 @@
+all:
+  children:
+    gp_nodes:
+      hosts:
+        data14:
+        data56:
+        data57:
+      vars:
+        ansible_user: gpadmin
+        ansible_python_interpreter: /usr/bin/env -u PYTHONHOME -u PYTHONPATH /usr/bin/python3
