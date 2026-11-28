@@ -1,0 +1,35 @@
+PYTHONHOME 和 PYTHONPATH
+
+
+
+
+它们各自管辖不同的层级：PYTHONHOME 管“Python 解释器本体和标准库在哪”，PYTHONPATH 管“额外的第三方包或你自己的代码在哪”。可以通过它们的职责分工、搜索顺序以及为什么不能混用来理解：对比维度PYTHONHOMEPYTHONPATH核心作用指定 Python 安装根目录（寻找内置标准库，如 encodings、os、sys）指定 额外的模块搜索路径（寻找第三方库或自定义项目代码）包含内容必须是完整的 Python 运行环境根目录（包含 lib/pythonX.Y）任意存放 .py 文件或包的文件夹路径（可用 : 分隔多个路径）搜索优先级最先加载（Python 启动初始化阶段就必须依赖它）随后加载（追加到 sys.path 列表中，优先级高于默认 site-packages）日常是否需要设置通常不需要（Python 可执行文件会自动根据自身位置推算）按需设置（开发多目录项目或引入非标准路径库时使用）为什么它们会冲突？（结合你刚才的情况）启动阶段（看 PYTHONHOME）：
+Python 启动时，第一件事就是去 PYTHONHOME 指定的目录下找核心启动模块（比如负责字符编码的 encodings）。你的 PYTHONHOME 指向了 Greenplum 6（Python 2.7），于是它按 Python 2.7 的规则初始化。加载模块阶段（看 PYTHONPATH）：
+初始化过程中，Python 会把 PYTHONPATH 里的目录塞进模块搜索列表（sys.path）的前面。你的 PYTHONPATH 指向了 Greenplum 7（Python 3），结果 Python 2.7 的引擎一头撞进了 Python 3 的库目录，语法和字节码完全不兼容，直接触发 Fatal Python error 崩溃。为什么软件（如 Greenplum）要设计这两个变量？像 Greenplum 这类大型商业/开源软件，为了避免依赖操作系统的 Python 版本（防止系统升级 Python 导致数据库工具瘫痪），通常会在安装包里自带一套独立的 Python。它设置 PYTHONHOME，是为了强迫内置工具只用自己安装包里的 Python 解释器，不被系统自带的 /usr/bin/python 干扰。它设置 PYTHONPATH，是为了把数据库专属的管理脚本库（如 gppylib）挂载进去，让 gpstart、gpstate 等命令能直接 import 这些专有模块。当一台机器上先后加载了两个版本的环境脚本，一个覆盖了 PYTHONPATH，另一个残留了 PYTHONHOME，就会出现这种“头和身子不是同一个版本”的报错。
+
+
+
+
+是的，这两个变量是 Python 官方原生定义的通用环境变量，而不是 Greenplum 自己发明的。
+
+只要你运行的是标准 Python 解释器（CPython），无论是 Linux、macOS 还是 Windows 系统，也无论是 Python 2 还是 Python 3，Python 解释器在启动时都会去读取这两个环境变量。
+
+具体在通用场景下的表现如下：
+
+跨平台通用（Linux / macOS / Windows）：
+
+在 Linux/macOS 上用 export PYTHONHOME=... 设置，多个 PYTHONPATH 路径之间用冒号 : 分隔。
+
+在 Windows 上通过“系统环境变量”或 set PYTHONHOME=... 设置，多个 PYTHONPATH 路径之间用分号 ; 分隔。
+
+跨版本通用（Python 2 & Python 3）：
+
+从早期的 Python 2.x 到最新的 Python 3.x，解释器底层源码（C 语言实现）始终保留着对这两个变量的读取逻辑。
+
+所有嵌入式/自带 Python 的软件都在用：
+
+不仅 Greenplum，像 Anaconda / Miniconda、Spark、Blender、GDB、Oracle / PostgreSQL（PL/Python） 等只要在安装包里内置了独立 Python 环境的软件，底层全都是靠配置或隔离 PYTHONHOME 和 PYTHONPATH 来防止和操作系统自带的 Python 打架的。
+
+通用使用原则（避坑指南）
+在日常使用任何一台装有 Python 的机器时，记住一条通用规则：
+除非你在维护像 Greenplum 这样自带独立 Python 的特定软件环境，否则在个人开发或日常使用中，永远不要去手动全局设置 PYTHONHOME。 现代虚拟环境工具（如 venv、conda、uv）都会通过修改可执行文件相对路径自动定位标准库，手动把 PYTHONHOME 写死在全局环境变量里，会导致机器上其他所有版本的 Python 全部无法启动。
