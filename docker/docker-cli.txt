@@ -26,6 +26,10 @@ docker network list
 
 
 
+curl -u "username:<你的TOKEN>" -s https://tanzu-valkey.packages.broadcom.com/v2/tanzu-valkey-oci/tags/list
+
+
+
 
 
 
