@@ -1,0 +1,8 @@
+方法一：启用 EPEL 源后安装 rpmrebuild（推荐，便于重新打包）
+安装并启用 EPEL 源（适用于 RHEL 8 / CentOS 8 / Rocky / AlmaLinux 8）：
+
+
+sudo dnf install -y epel-release
+
+
+

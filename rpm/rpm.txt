@@ -1,0 +1,58 @@
+Red Hat Package Manager (RPM)
+
+
+rpm -qa
+
+
+
+
+Most packages are simply installed with the upgrade option, -U, whether the package is already installed or not.
+
+rpm -Uvh /path/to/rpm-package(s)
+
+The -v option generates more verbose output, and -h makes rpm print a progress bar
+
+
+
+
+rpm -qf /usr/bin/nc
+
+
+
+
+
+
+
+Remove using rpm
+
+sudo rpm -e <package_name>
+
+
+
+
+查看前置依赖要求（Requires）—— 查看它要求哪些软件及版本范围：
+
+
+rpm -qpR <你的安装包文件名>.rpm
+
+$rpm -qpR  rabbitmq-server-4.2.12-1.el8.noarch.rpm
+/bin/sh
+/bin/sh
+/bin/sh
+/bin/sh
+/bin/sh
+/usr/bin/env
+config(rabbitmq-server) = 4.2.12-1.el8
+erlang >= 27.0
+erlang < 29.0
+logrotate
+rpmlib(CompressedFileNames) <= 3.0.4-1
+rpmlib(FileDigests) <= 4.6.0-1
+rpmlib(PartialHardlinkSets) <= 4.0.4-1
+rpmlib(PayloadFilesHavePrefix) <= 4.0-1
+systemd
+systemd
+systemd
+$
+
+
