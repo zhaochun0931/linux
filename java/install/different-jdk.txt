@@ -1,0 +1,21 @@
+查看本机已安装的所有 JDK 版本：
+
+/usr/libexec/java_home -V
+
+验证方式： 终端会列出所有已安装的 JDK 路径及对应版本号（例如 1.8.0_xxx 或 11.0.x）。
+
+将当前终端的 JAVA_HOME 临时指向 JDK 8（如果输出中有 1.8）：
+export JAVA_HOME=$(/usr/libexec/java_home -v 1.8)
+
+
+
+
+➜  ~ /usr/libexec/java_home -V
+Matching Java Virtual Machines (2):
+    21.0.13 (arm64) "Amazon.com Inc." - "Amazon Corretto 21" /Library/Java/JavaVirtualMachines/amazon-corretto-21.jdk/Contents/Home
+    1.8.0_514 (arm64) "Amazon" - "Amazon Corretto 8" /Library/Java/JavaVirtualMachines/amazon-corretto-8.jdk/Contents/Home
+/Library/Java/JavaVirtualMachines/amazon-corretto-21.jdk/Contents/Home
+➜  ~
+
+
+验证方式： 运行 java -version，输出应显示为 1.8.0_xxx（或 11.0.x），且仅对当前终端窗口生效，不影响系统默认配置。
