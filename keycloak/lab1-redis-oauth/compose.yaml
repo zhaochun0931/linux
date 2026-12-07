@@ -1,0 +1,64 @@
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:latest
+    container_name: keycloak
+    command: start-dev
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./keycloak-data:/opt/keycloak/data
+    networks:
+      - oauth-test-net
+
+  redis:
+    image: redis:alpine
+    container_name: redis
+    ports:
+      - "6379:6379"
+    networks:
+      - oauth-test-net
+
+  redis-gui:
+    image: rediscommander/redis-commander:latest
+    container_name: redis-gui
+    environment:
+      REDIS_HOSTS: local:redis:6379
+    networks:
+      - oauth-test-net
+
+  oauth2-proxy:
+    image: quay.io/oauth2-proxy/oauth2-proxy:latest
+    container_name: oauth2-proxy
+    ports:
+      - "4180:4180"
+    command:
+      - --provider=oidc
+      - --oidc-issuer-url=http://127.0.0.1:8080/realms/test-realm
+      - --skip-oidc-discovery=true
+      - --login-url=http://127.0.0.1:8080/realms/test-realm/protocol/openid-connect/auth
+      - --redeem-url=http://keycloak:8080/realms/test-realm/protocol/openid-connect/token
+      - --oidc-jwks-url=http://keycloak:8080/realms/test-realm/protocol/openid-connect/certs
+      - --redirect-url=http://127.0.0.1:4180/oauth2/callback
+      - --client-id=test-client
+      - --client-secret=daZhWbjryfsQ39D9BHElMmqoAYTp6eG7stO2xZeM1cEhLWFNFdMOe8KOQl63aYtaZItI6FOKGfz2lXaTQlumfp
+      - --cookie-secret=12345678901234567890123456789012
+      - --http-address=0.0.0.0:4180
+      - --upstream=http://redis-gui:8081
+      - --email-domain=*
+      - --session-store-type=redis
+      - --redis-connection-url=redis://redis:6379
+      - --cookie-secure=false
+    depends_on:
+      - keycloak
+      - redis
+      - redis-gui
+    networks:
+      - oauth-test-net
+
+networks:
+  oauth-test-net:
+    name: oauth-test-net
+    driver: bridge

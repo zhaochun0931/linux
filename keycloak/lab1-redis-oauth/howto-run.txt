@@ -1,0 +1,95 @@
+docker container prune -f
+
+
+
+
+docker compose up
+
+
+docker exec -it keycloak bash
+
+cd /opt/keycloak
+
+bin/kcadm.sh config credentials \
+  --server http://localhost:8080 \
+  --realm master \
+  --user admin \
+  --password admin
+
+
+
+
+# 先创建 test-realm
+
+bin/kcadm.sh create realms -s realm=test-realm -s enabled=true
+
+
+# 创建 test-client 并获取新生成的 client-secret
+
+bin/kcadm.sh create clients -r test-realm \
+  -s clientId=test-client \
+  -s enabled=true \
+  -s publicClient=false \
+  -s serviceAccountsEnabled=true \
+  -s standardFlowEnabled=true \
+  -s 'redirectUris=["http://127.0.0.1:4180/oauth2/callback"]' \
+  -s fullScopeAllowed=false
+
+CLIENT_UUID=$(bin/kcadm.sh get clients -r test-realm -q clientId=test-client --fields id --format csv --noquotes)
+
+bin/kcadm.sh get clients/$CLIENT_UUID/client-secret -r test-realm
+
+
+# 创建测试用户 testuser 并设置永久密码
+
+/opt/keycloak/bin/kcadm.sh create users -r test-realm \
+  -s username=testuser \
+  -s email=testuser@example.com \
+  -s firstName=Test \
+  -s lastName=User \
+  -s emailVerified=true \
+  -s enabled=true
+
+bin/kcadm.sh set-password -r test-realm \
+  --username testuser \
+  --new-password password
+
+
+
+# 查看当前 Realm 下的所有用户列表
+
+/opt/keycloak/bin/kcadm.sh get users -r test-realm --fields id,username,email
+
+
+
+# 
+
+USER_UUID=$(/opt/keycloak/bin/kcadm.sh get users \
+  -r test-realm \
+  -q username=testuser \
+  --fields id --format csv --noquotes)
+
+
+
+/opt/keycloak/bin/kcadm.sh delete users/$USER_UUID -r test-realm
+
+
+
+
+docker compose up -d oauth2-proxy
+
+
+
+
+
+
+
+
+
+
+
+http://127.0.0.1:4180/
+
+
+
+
