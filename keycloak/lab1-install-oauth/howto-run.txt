@@ -1,0 +1,73 @@
+docker container prune -f
+
+
+
+
+docker compose up
+
+docker exec -it keycloak bash
+
+cd /opt/keycloak
+
+bin/kcadm.sh config credentials \
+  --server http://localhost:8080 \
+  --realm master \
+  --user admin \
+  --password admin
+
+
+
+
+# 先创建 test-realm
+
+bin/kcadm.sh create realms -s realm=test-realm -s enabled=true
+
+
+# 创建 test-client 并获取新生成的 client-secret
+
+bin/kcadm.sh create clients -r test-realm \
+  -s clientId=test-client \
+  -s enabled=true \
+  -s publicClient=false \
+  -s serviceAccountsEnabled=true \
+  -s standardFlowEnabled=true \
+  -s 'redirectUris=["http://127.0.0.1:4180/oauth2/callback"]' \
+  -s fullScopeAllowed=false
+
+CLIENT_UUID=$(bin/kcadm.sh get clients -r test-realm -q clientId=test-client --fields id --format csv --noquotes)
+
+bin/kcadm.sh get clients/$CLIENT_UUID/client-secret -r test-realm
+
+
+
+
+
+
+
+使用 curl 获取标准的 OAuth 2.0 access_token
+
+
+curl -s -X POST "http://127.0.0.1:8080/realms/test-realm/protocol/openid-connect/token" \
+  -H "Content-Type: application/x-www-form-urlencoded" \
+  -d "grant_type=client_credentials" \
+  -d "client_id=test-client" \
+  -d "client_secret=YOUR_CLIENT_SECRET"
+
+
+
+
+
+
+执行完整的 Token 获取并写入 Redis 命令
+
+TOKEN=$(curl -s -X POST "http://127.0.0.1:8080/realms/test-realm/protocol/openid-connect/token" \
+  -H "Content-Type: application/x-www-form-urlencoded" \
+  -d "grant_type=client_credentials" \
+  -d "client_id=test-client" \
+  -d "client_secret=s9wWaXLNPoADiAvGXv2jf3PWGdFqvhfBVkLNe3EKbePC9b1diFB99Ti4Ltc9p7pBRebcNg6442Dmwhg1ip6lRs" | sed -n 's/.*"access_token":"\([^"]*\)".*/\1/p')
+
+
+验证变量是否非空及 Redis 缓存状态
+为防止 $TOKEN 提取为空字符串却写入 OK，检查一下实际存入的内容和剩余过期时间：
+
+docker exec redis redis-cli SET "oauth:token:test-client" "$TOKEN" EX 300
