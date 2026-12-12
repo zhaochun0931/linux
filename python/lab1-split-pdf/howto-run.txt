@@ -1,0 +1,1 @@
+pip install pypdf -i https://repo.huaweicloud.com/repository/pypi/simple
