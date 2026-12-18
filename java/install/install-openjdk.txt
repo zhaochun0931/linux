@@ -1,3 +1,30 @@
+查找 java 命令的实际路径
+
+which java
+
+通常会返回 /usr/bin/java。
+
+
+
+
+追踪软链接找到真实的 JDK 目录
+
+readlink -f $(which java)
+
+
+$ which java
+/usr/bin/java
+$
+$
+$ readlink -f $(which java)
+/usr/lib/jvm/java-1.8.0-amazon-corretto/jre/bin/java
+$
+
+
+
+
+
+
 # ubuntu
 apt update
 apt install default-jdk
