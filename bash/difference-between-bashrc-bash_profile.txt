@@ -36,3 +36,8 @@
 if [ -f ~/.bashrc ]; then
     . ~/.bashrc
 fi
+
+
+
+
+修改完任一文件后，执行 source ~/.bashrc 或 source ~/.bash_profile 即可让当前窗口立刻生效。
